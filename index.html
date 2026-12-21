@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Progress Report Generator - Taldangra Fulmati H.S.</title>
+<style>
+:root{--bg:#f2f5f7;--card:#fff;--ink:#14202b;--mut:#5d6b78;--line:#d9e1e7;--pri:#0f5c66;--pri2:#0a434b;--soft:#e4f1f2;--acc:#b9770e;--ok:#1b7a43;--bad:#b3261e}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:10px 20px;background:var(--pri2);color:#fff}
+.brand{display:flex;flex-direction:column;line-height:1.15;margin-right:8px}
+.brand b{font-size:16px;letter-spacing:.2px}
+.brand span{font-size:11.5px;opacity:.75}
+.top nav{display:flex;gap:4px}
+.top nav button{background:transparent;border:0;color:#cfe5e7;padding:8px 14px;border-radius:8px;font-weight:600}
+.top nav button.on{background:#fff;color:var(--pri2)}
+.top .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font-weight:600;color:var(--ink)}
+.btn:hover{border-color:var(--pri)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.pri:hover{background:var(--pri2)}
+.btn.sm{padding:4px 9px;font-size:12.5px}
+.btn.del{color:var(--bad)}
+.top .btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff}
+.top .btn.pri{background:var(--acc);border-color:var(--acc)}
+main{max-width:1500px;margin:0 auto;padding:20px}
+h2{font-size:15px;margin:0 0 10px;color:var(--pri2);text-transform:uppercase;letter-spacing:.6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.fmt{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.fcard{text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;gap:14px;align-items:center}
+.fcard:hover{border-color:#9bc3c7}
+.fcard.on{border-color:var(--pri);background:var(--soft)}
+.fcard .n{font-size:38px;font-weight:700;color:var(--pri);line-height:1;min-width:46px;text-align:center}
+.fcard .t{font-weight:700}
+.fcard .d{font-size:12.5px;color:var(--mut);margin-top:2px}
+.grid2{display:grid;grid-template-columns:minmax(330px,430px) 1fr;gap:20px;align-items:start}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi .v{font-size:26px;font-weight:700;color:var(--pri2)}
+.kpi .l{font-size:12px;color:var(--mut)}
+label.f{display:block;margin-bottom:10px;font-size:12px;color:var(--mut);font-weight:600}
+label.f>input,label.f>select,label.f>textarea{display:block;width:100%;margin-top:3px;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:#fff;font-weight:400;color:var(--ink);font-size:14px}
+label.f>input:focus,select:focus,textarea:focus,.cell:focus{outline:2px solid #7fb7bd;outline-offset:0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.chk{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13.5px}
+.fms{display:flex;gap:6px;flex-wrap:wrap}
+.fms label{font-size:11px;color:var(--mut);font-weight:600;text-align:center}
+.fms input{display:block;width:52px;margin-top:2px;padding:6px 4px;text-align:center;border:1px solid var(--line);border-radius:6px}
+table.t{border-collapse:collapse;width:100%}
+table.t th,table.t td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;font-size:13.5px}
+table.t th{font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--mut);background:#f7f9fa;position:sticky;top:0}
+table.t td.r,table.t th.r{text-align:right}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600}
+.tag.ok{background:#dff3e6;color:var(--ok)}.tag.bad{background:#fbe3e1;color:var(--bad)}.tag.na{background:#eef1f3;color:var(--mut)}
+.bars{display:grid;gap:7px}
+.bar{display:grid;grid-template-columns:150px 1fr 48px;gap:10px;align-items:center;font-size:12.5px}
+.bar i{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--pri),#4aa0a8)}
+.bar div{background:#edf1f3;border-radius:6px}
+.scroll{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.hint{font-size:12px;color:var(--mut);margin:6px 0 0}
+details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
+details.sub summary{cursor:pointer;font-weight:700;color:var(--pri2)}
+/* entry */
+.entry{display:grid;grid-template-columns:260px minmax(420px,1fr) minmax(380px,520px);gap:16px;align-items:start}
+.slist{max-height:72vh;overflow:auto;margin:8px -4px 0}
+.sitem{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:transparent;border:0;border-radius:8px;padding:7px 8px;border-left:3px solid transparent}
+.sitem:hover{background:#f2f6f7}
+.sitem.on{background:var(--soft);border-left-color:var(--pri)}
+.sitem small{color:var(--mut)}
+.grid{border-collapse:collapse;width:100%}
+.grid th,.grid td{border:1px solid var(--line);padding:3px 4px;text-align:center;font-size:12.5px}
+.grid th{background:#f7f9fa;color:var(--mut);font-size:11.5px}
+.grid td.nm{text-align:left;font-weight:600;padding:5px 8px;white-space:nowrap}
+.cell{width:100%;min-width:38px;border:0;background:transparent;text-align:center;padding:6px 2px;border-radius:4px}
+.cell.over{background:#fbe3e1;color:var(--bad)}
+.cell:disabled{background:#f1f3f4}
+.calc{background:#f7fbfb;font-weight:700;color:var(--pri2)}
+.prevwrap{overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#cfd8dc;padding:0}
+.prevwrap .scaler{transform-origin:0 0}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+dialog{border:1px solid var(--line);border-radius:12px;padding:18px;width:min(520px,92vw)}
+dialog::backdrop{background:rgba(10,30,40,.45)}
+dialog textarea{width:100%;min-height:200px;border:1px solid var(--line);border-radius:8px;padding:8px;font-family:Consolas,monospace}
+@media(max-width:1100px){.entry{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.fmt{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.slist{max-height:200px}}
+
+/* ===== REPORT (screen + print) ===== */
+.page{background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif;position:relative;overflow:hidden;box-sizing:border-box}
+.page.land{width:297mm;height:210mm;padding:6mm;display:flex;gap:0}
+.page.port{width:210mm;height:297mm;padding:6mm;display:flex;flex-direction:column}
+.copy{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0}
+.page.land .copy.s{flex:1;padding-right:4mm}
+.page.land .copy.o{width:80mm;padding-left:4mm;border-left:1.2px dashed #555}
+.page.port .copy.s{flex:1}
+.page.port .copy.o{flex:0 0 120mm;height:120mm;border-top:1.2px dashed #555;margin-top:3mm;padding-top:3mm}
+.frame{border:1.4px solid #000;flex:1;padding:3mm 3.5mm;display:flex;flex-direction:column;min-height:0}
+.rh{text-align:center;line-height:1.28}
+.dup{display:inline-block;border:1.2px solid #000;padding:0 8px;font-weight:700;letter-spacing:2px;font-size:9pt;margin-bottom:1.5mm}
+.rh .ttl{font-size:12pt;font-weight:700}
+.rh .sch{font-family:Georgia,"Times New Roman",serif;font-size:19pt;font-weight:700;letter-spacing:.3px}
+.rh .sm{font-size:10pt}
+.rinfo{display:flex;justify-content:space-between;gap:6px;font-size:11.5pt;margin:2mm 0 1.5mm;font-weight:700}
+.rinfo span:last-child{font-weight:400}
+table.rp{border-collapse:collapse;width:100%;flex:1;font-size:var(--fs,8pt);table-layout:auto}
+.tw{flex:1;min-height:0;display:flex;flex-direction:column}
+table.rp th,table.rp td{border:1px solid #000;padding:.8mm .8mm;text-align:center;line-height:1.15}
+table.rp th{font-weight:700;background:#f1f1f1}
+table.rp td.l,table.rp th.l{text-align:left;padding-left:1.6mm}
+table.rp td.b{font-weight:700}
+table.rp td.desc{font-weight:700;font-size:1.05em;line-height:1.5;background:#fafafa}
+table.rp tr.fm td{font-size:.88em;color:#222;background:#fafafa}
+table.rp.cs{font-size:var(--fo,7pt)}
+table.rp.cs th,table.rp.cs td{padding:.5mm .5mm}
+.res{margin:2mm 0;font-size:11.5pt;font-weight:700}
+.sign{display:flex;justify-content:space-between;margin-top:auto;padding-top:9mm;font-size:10pt;font-weight:700}
+.sign span{border-top:1px solid #000;padding-top:1mm;min-width:22mm;text-align:center}
+.copy.o .rh .sch{font-size:12pt}
+.copy.o .rh .sm{font-size:7.8pt}
+.copy.o .rh .ttl{font-size:9.5pt}
+.copy.o .rinfo{font-size:9pt}
+.copy.o .res{font-size:9.5pt}
+.copy.o .sign{font-size:8pt;padding-top:5mm}
+.page.port .copy.o .frame{padding:1.8mm 3mm}
+.page.port .copy.o .rh .sch{font-size:13pt}
+.page.port .copy.o table.rp.cs th,.page.port .copy.o table.rp.cs td{padding:.3mm .5mm}
+.copy.o .frame{padding:2.2mm 2.5mm}
+.wm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:62pt;font-weight:700;color:rgba(0,0,0,.045);transform:rotate(-28deg);pointer-events:none;letter-spacing:6px}
+#printRoot{display:none}
+@media print{
+  body{background:#fff}
+  body>*:not(#printRoot){display:none!important}
+  #printRoot{display:block}
+  .page{page-break-after:always;break-after:page}
+  .page:last-child{page-break-after:auto;break-after:auto}
+  table.rp th,table.rp td.desc{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+<style id="pageStyle">@page{size:A4 landscape;margin:0}</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><b id="hdrSchool">TALDANGRA FULMATI High School</b><span>Progress Report Generator &middot; student copy + narrow office copy</span></div>
+  <nav>
+    <button data-tab="dash" class="on">Dashboard</button>
+    <button data-tab="entry">Marks entry</button>
+  </nav>
+  <div class="acts">
+    <button class="btn" id="btnBackup">Backup</button>
+    <button class="btn" id="btnRestore">Restore</button>
+    <input type="file" id="fileRestore" accept=".json" hidden>
+    <button class="btn pri" id="btnPrintAll">Print all reports</button>
+  </div>
+</header>
+
+<main>
+<section id="tab-dash">
+  <h2>1 &middot; Choose report format (by number of unit tests)</h2>
+  <div class="fmt" id="fmtCards"></div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>2 &middot; School &amp; report details</h2>
+      <label class="f">School name<input data-k="school.name"></label>
+      <div class="row2">
+        <label class="f">Estd. year<input data-k="school.estd"></label>
+        <label class="f">Index No.<input data-k="school.index"></label>
+      </div>
+      <label class="f">Address<textarea rows="2" data-k="school.address"></textarea></label>
+      <div class="row3">
+        <label class="f">Session<input data-k="cfg.session"></label>
+        <label class="f">Class<select data-k="cfg.cls" id="selCls"></select></label>
+        <label class="f">Pass % (promotion)<input type="number" min="0" max="100" data-k="cfg.pass"></label>
+      </div>
+      <label class="f">Report heading<input data-k="cfg.title" placeholder="Progress Report for the Session"></label>
+      <div class="row2">
+        <label class="f">Copy layout
+          <select data-k="cfg.layout"><option value="land">Landscape: student copy + narrow office strip</option><option value="port">Portrait: student copy on top, office copy below</option></select>
+        </label>
+        <label class="f">Last signature<input data-k="school.sign3" placeholder="Headmaster"></label>
+      </div>
+      <label class="chk"><input type="checkbox" data-k="cfg.dup"> Print "DUPLICATE" label &amp; watermark on student copy</label>
+      <label class="chk"><input type="checkbox" data-k="cfg.office"> Print office copy</label>
+      <label class="chk"><input type="checkbox" data-k="cfg.showGrade"> Show letter grade column (3-test format &amp; unit-test total)</label>
+
+      <details class="sub" open>
+        <summary>Unit test full marks</summary>
+        <div class="fms" id="utFM"></div>
+        <p class="hint" id="utHint"></p>
+      </details>
+      <details class="sub">
+        <summary>Subjects for this format</summary>
+        <div id="subjEd"></div>
+        <button class="btn sm" id="addSubj" style="margin-top:8px">+ Add subject</button>
+      </details>
+      <details class="sub">
+        <summary>Letter grade scale (minimum %)</summary>
+        <div class="fms" id="gradeEd"></div>
+        <p class="hint">Editable. Change it to match the scale used by the school for that session.</p>
+      </details>
+    </div>
+
+    <div>
+      <div class="kpis" id="kpis"></div>
+      <div class="card" style="margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap">
+          <h2 style="margin:0">Class overview</h2>
+          <div style="display:flex;gap:8px">
+            <button class="btn sm" id="btnBulk">Paste student list</button>
+            <button class="btn sm" id="btnAdd">+ Add student</button>
+          </div>
+        </div>
+        <div class="scroll"><table class="t" id="ovTable"></table></div>
+      </div>
+      <div class="card"><h2>Subject-wise average %</h2><div class="bars" id="subjBars"></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="tab-entry" hidden>
+  <div class="entry">
+    <div class="card">
+      <div style="display:flex;gap:6px;justify-content:space-between;align-items:center">
+        <h2 style="margin:0">Students</h2><button class="btn sm" id="btnAdd2">+ Add</button>
+      </div>
+      <div class="slist" id="slist"></div>
+    </div>
+    <div class="card" id="entryCard"></div>
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h2 style="margin:0">Live preview</h2>
+        <button class="btn sm pri" id="btnPrintOne">Print this student</button>
+      </div>
+      <div class="prevwrap" id="prevWrap"><div class="scaler" id="prevScaler"></div></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<dialog id="dlgBulk">
+  <h2>Paste student list</h2>
+  <p class="hint">One student per line. Either <b>Roll&#9;Name</b> (copy two columns from Excel) or just the name. Section can follow as a third column.</p>
+  <textarea id="bulkTxt" placeholder="1&#9;STUDENT ONE&#10;2&#9;STUDENT TWO"></textarea>
+  <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px">
+    <button class="btn" id="bulkCancel">Cancel</button><button class="btn pri" id="bulkOk">Add students</button>
+  </div>
+</dialog>
+
+<div id="printRoot"></div>
+
+<script>
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const uid=()=>Math.random().toString(36).slice(2,9);
+const ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+const nextCls=c=>{const i=ROM.indexOf(c);return i>=0&&i<ROM.length-1?ROM[i+1]:''};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sum=a=>a.reduce((x,y)=>x+(y||0),0);
+const r1=x=>Math.round(x*10)/10, rhu=x=>Math.floor(x+.5);
+const AB=/^(ab|abs|absent|a)$/i;
+const num=v=>{v=String(v??'').trim();if(v==='')return null;if(AB.test(v))return 0;const n=parseFloat(v);return isNaN(n)?null:n};
+const ORD=['1st','2nd','3rd','4th','5th','6th','7th','8th'];
+const KEY='tfhs_prt_v1';
+
+/* ================= defaults & state ================= */
+const mk=(name,ut,w,o)=>({id:uid(),name,ut,wFM:w,oFM:o,on:true});
+function defSubj(u){
+  if(u===3) return ['1st Language','2nd Language','3rd Language','Mathematics','Science/Phy Science','Life Science','History','Geography','Work Education','Physical Education','EVS'].map(n=>mk(n,true,0,0));
+  return [mk('1st Language',true,90,10),mk('2nd Language',true,60,40),mk('3rd Language',true,100,0),mk('Mathematics',true,90,10),
+    mk('Science/Physical Science',true,90,10),mk('Life Science',true,90,10),mk('History',true,90,10),mk('Geography',true,90,10),
+    mk('Work Education & Physical Education',false,100,0),mk('EVS',false,100,0)];
+}
+const DEF_UT={3:[15,25,70],5:[20,20,30,20,30],8:[10,10,15,10,15,10,15,10]};
+const DEF_GR=[['AA',90],['A+',80],['A',70],['B+',60],['B',50],['C',40],['D',25],['E',0]];
+function fresh(){
+  const S={v:1,
+    school:{name:'TALDANGRA FULMATI High School [H.S.]',estd:'1956',index:'U1-083',address:'P.O. Taldangra.  Block: Taldangra  Sub. Div. Khatra  Dist. Bankura',sign3:'Headmaster'},
+    cfg:{units:3,session:String(new Date().getFullYear()),cls:'VIII',pass:25,title:'Progress Report for the Session',layout:'land',dup:true,office:true,showGrade:false,utFM:{3:[...DEF_UT[3]],5:[...DEF_UT[5]],8:[...DEF_UT[8]]},utTot:{5:100,8:100},grades:DEF_GR.map(g=>[...g])},
+    subj:{3:defSubj(3),5:defSubj(5),8:defSubj(8)},
+    students:[],sel:null};
+  const a=newStudent('STUDENT NAME',1,'A');S.students.push(a);S.sel=a.id;
+  return S;
+}
+function newStudent(name,roll,sec){return{id:uid(),name:name||'',roll:roll||'',sec:sec||'',adm:'',ovr:'',m:{3:{},5:{},8:{}}}}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
+if(!S||!S.cfg)S=fresh();
+let saveT;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},250)}
+
+/* ================= calculation ================= */
+const utFM=()=>S.cfg.utFM[S.cfg.units];
+const utTotal=()=>S.cfg.units===3?sum(utFM()):((S.cfg.utTot&&S.cfg.utTot[S.cfg.units])||sum(utFM()));
+const subjects=()=>S.subj[S.cfg.units].filter(s=>s.on!==false);
+function mOf(st,sid){const u=S.cfg.units;const f=st.m[u]||(st.m[u]={});return f[sid]||(f[sid]={u:[],w:'',o:''})}
+function gradeOf(p){const g=[...S.cfg.grades].sort((a,b)=>b[1]-a[1]);for(const [l,m] of g)if(p>=m)return l;return g.length?g[g.length-1][0]:''}
+function calc(st){
+  const u=S.cfg.units,fm=utFM(),rows=[];let gt=0,gfm=0,n=0;
+  for(const sj of subjects()){
+    const m=(st.m[u]||{})[sj.id]||{u:[],w:'',o:''};
+    const uv=fm.map((_,i)=>num(m.u&&m.u[i])),w=num(m.w),o=num(m.o);
+    let has,total,full,ut=0;
+    if(u===3){has=uv.some(x=>x!=null);total=sum(uv);full=sum(fm)}
+    else{has=(sj.ut&&uv.some(x=>x!=null))||w!=null||o!=null;ut=sj.ut?sum(uv):0;total=ut+(w||0)+(o||0);full=(sj.ut?utTotal():0)+(+sj.wFM||0)+(+sj.oFM||0)}
+    if(!has){rows.push({sj,m,uv,w,o,has:false});continue}
+    const pct=full?total/full*100:0;
+    rows.push({sj,m,uv,w,o,has:true,ut,total,full,pct,avg:u===3?r1(pct):rhu(pct),grade:gradeOf(pct),utGrade:sj.ut?gradeOf(sum(uv)/utTotal()*100):''});
+    gt+=total;gfm+=full;n++;
+  }
+  const overall=gfm?gt/gfm*100:null;
+  let result='';
+  if(n){const nx=nextCls(S.cfg.cls);
+    if(st.ovr==='P')result='Promoted to Class-'+nx; else if(st.ovr==='N')result='Not Promoted'; else if(st.ovr==='C')result='Promoted to Class-'+nx+' (Conditionally)';
+    else result=overall>=+S.cfg.pass?'Promoted to Class-'+nx:'Not Promoted';}
+  return{rows,gt,gfm,overall,n,result,promoted:/^Promoted/.test(result)};
+}
+
+/* ================= report rendering ================= */
+const fmt1=x=>x==null?'':(Number.isInteger(x)?x:r1(x));
+function rhead(st,copy){
+  const c=S.cfg,s=S.school;
+  const label=copy==='O'?'OFFICE COPY':(c.dup?'DUPLICATE':'');
+  const title=`${esc(c.title||'Progress Report for the Session')} &ndash; ${esc(c.session)}`;
+  return `<div class="rh">${label?`<div class="dup">${label}</div>`:''}
+  <div class="ttl">${title}</div><div class="sch">${esc(s.name)}</div>
+  <div class="sm">${s.estd?`[Estd.${esc(s.estd)}]&nbsp;&nbsp;`:''}${s.index?`Index No.${esc(s.index)}`:''}</div>
+  <div class="sm">${esc(s.address)}</div></div>
+  <div class="rinfo"><span>Name : ${esc(st.name)}</span><span>${st.adm?`Adm. No. ${esc(st.adm)}`:''}</span></div>
+  <div class="rinfo" style="margin-top:0"><span>Class: ${esc(c.cls)}&nbsp;&nbsp;&nbsp;Sec: ${esc(st.sec)}&nbsp;&nbsp;&nbsp;Roll No. ${esc(st.roll)}</span></div>`;
+}
+const cell=(v,cls='')=>`<td${cls?` class="${cls}"`:''}>${v===null||v===undefined?'':v}</td>`;
+function shown(r,v){return v==null?'':(AB.test(String(v))?'AB':v)}
+function fullTable(st,R){
+  const u=S.cfg.units,fm=utFM(),g=S.cfg.showGrade,nr=R.rows.length;
+  const fmSum=utTotal();
+  let h='',b='';
+  if(u===3){
+    h=`<tr><th rowspan="3" class="l">Subject</th><th colspan="3">UNIT TESTS / SUMMATIVE EVALUATION</th><th rowspan="2">Total</th><th rowspan="2" colspan="${g?2:1}">${g?'%':'Grade / %'}</th><th rowspan="3" style="width:20mm">PERFORMANCE<br>DESCRIPTOR</th></tr>
+    <tr>${fm.map((_,i)=>`<th>${ORD[i]}</th>`).join('')}</tr>
+    <tr class="fm">${fm.map(x=>`<td>${x}</td>`).join('')}<td>${fmSum}</td><td>/ %</td>${g?'<td>Gr.</td>':''}<td></td></tr>`.replace('<td></td></tr>','</tr>');
+    // descriptor header is rowspan 3 so no extra cell in fm row
+    R.rows.forEach((r,i)=>{
+      b+=`<tr>${cell(esc(r.sj.name),'l')}${fm.map((_,k)=>cell(r.has?shown(r,r.m.u&&r.m.u[k]):'')).join('')}${cell(r.has?r.total:'','b')}${cell(r.has?r.avg:'')}${g?cell(r.has?r.grade:''):''}${i===0?`<td class="desc" rowspan="${nr+1}">${esc(R.result).replace(/ to /,'<br>to<br>').replace(/^Not Promoted$/,'Not<br>Promoted')}</td>`:''}</tr>`;
+    });
+    b+=`<tr><td class="l b">TOTAL</td><td colspan="${fm.length}"></td>${cell(R.n?R.gt:'','b')}${cell(R.overall==null?'':r1(R.overall),'b')}${g?'<td></td>':''}</tr>`;
+  }else{
+    const nUT=fm.length,hasG=g;
+    h=`<tr><th rowspan="3" class="l">Subject</th><th colspan="${nUT+1+(hasG?1:0)}">UNIT TESTS</th><th colspan="8">SUMMATIVE EVALUATION</th><th rowspan="3" style="width:18mm">PERFORMANCE<br>DESCRIPTOR</th></tr>
+    <tr>${fm.map((_,i)=>`<th>${ORD[i]}</th>`).join('')}<th>Total</th>${hasG?'<th>Grade</th>':''}<th colspan="2">Written</th><th colspan="2">Oral</th><th>Unit<br>Test</th><th>Total</th><th>Ave-<br>rage</th><th>Letter<br>Grade</th></tr>
+    <tr class="fm">${fm.map(x=>`<td>${x}</td>`).join('')}<td>${fmSum}</td>${hasG?'<td></td>':''}<td>Marks</td><td>F.M.</td><td>Marks</td><td>F.M.</td><td>${fmSum}</td><td>${fmSum+100}</td><td>%</td><td></td></tr>`;
+    R.rows.forEach((r,i)=>{
+      const sj=r.sj,ut=sj.ut;
+      b+=`<tr>${cell(esc(sj.name),'l')}${fm.map((_,k)=>ut&&r.has?cell(shown(r,r.m.u&&r.m.u[k])):'<td></td>').join('')}${cell(ut&&r.has?r.ut:'','b')}${hasG?cell(ut&&r.has?r.utGrade:''):''}
+      ${cell(r.has?shown(r,r.m.w):'')}${cell(+sj.wFM||'')}${cell(+sj.oFM&&r.has?shown(r,r.m.o):'')}${cell(+sj.oFM||'')}${cell(ut&&r.has?r.ut:'')}${cell(r.has?r.total:'','b')}${cell(r.has?r.avg:'','b')}${cell(r.has?r.grade:'','b')}
+      ${i===0?`<td class="desc" rowspan="${nr+1}">${esc(R.result).replace(/ to /,'<br>to<br>').replace(/^Not Promoted$/,'Not<br>Promoted')}</td>`:''}</tr>`;
+    });
+    b+=`<tr><td class="l b">TOTAL</td><td colspan="${nUT+1+(hasG?1:0)+4+1}"></td>${cell(R.n?R.gt:'','b')}${cell(R.overall==null?'':rhu(R.overall),'b')}<td></td></tr>`;
+  }
+  return `<table class="rp">${h}${b}</table>`;
+}
+function condTable(st,R){
+  const u=S.cfg.units,fm=utFM(),nr=R.rows.length,g=S.cfg.showGrade;
+  let h,b='';
+  if(u===3){
+    h=`<tr><th class="l" rowspan="2">Subject</th><th colspan="3">UT / SE</th><th rowspan="2">Total</th><th rowspan="2">%</th></tr><tr>${fm.map((_,i)=>`<th>${ORD[i]}</th>`).join('')}</tr>
+    <tr class="fm"><td class="l">Full Marks</td>${fm.map(x=>`<td>${x}</td>`).join('')}<td>${sum(fm)}</td><td></td></tr>`;
+    R.rows.forEach(r=>{b+=`<tr>${cell(esc(r.sj.name),'l')}${fm.map((_,k)=>cell(r.has?shown(r,r.m.u&&r.m.u[k]):'')).join('')}${cell(r.has?r.total:'','b')}${cell(r.has?r.avg:'')}</tr>`});
+    b+=`<tr><td class="l b">TOTAL</td><td colspan="3"></td>${cell(R.n?R.gt:'','b')}${cell(R.overall==null?'':r1(R.overall),'b')}</tr>`;
+  }else{
+    h=`<tr><th class="l">Subject</th><th>Unit<br>Test</th><th>Writ.</th><th>Oral</th><th>Total</th><th>Avg</th><th>Gr.</th></tr>
+    <tr class="fm"><td class="l">Full Marks</td><td>${utTotal()}</td><td></td><td></td><td>${utTotal()+100}</td><td>%</td><td></td></tr>`;
+    R.rows.forEach(r=>{const sj=r.sj;b+=`<tr>${cell(esc(sj.name),'l')}${cell(sj.ut&&r.has?r.ut:'')}${cell(r.has?shown(r,r.m.w):'')}${cell(+sj.oFM&&r.has?shown(r,r.m.o):'')}${cell(r.has?r.total:'','b')}${cell(r.has?r.avg:'')}${cell(r.has?r.grade:'')}</tr>`});
+    b+=`<tr><td class="l b">TOTAL</td><td colspan="3"></td>${cell(R.n?R.gt:'','b')}${cell(R.overall==null?'':rhu(R.overall),'b')}<td></td></tr>`;
+  }
+  return `<table class="rp cs">${h}${b}</table>`;
+}
+function resLine(R){return R.result?`<div class="res">Result: ${esc(R.result)}${R.overall!=null?` &nbsp;(${r1(R.overall)}%)`:''}</div>`:''}
+function signs(){return `<div class="sign"><span>Class Teacher</span><span>Guardian</span><span>${esc(S.school.sign3||'Headmaster')}</span></div>`}
+function pageHTML(st){
+  const R=calc(st),c=S.cfg,land=c.layout==='land';
+  const stu=`<div class="copy s"><div class="frame">${c.dup?'<div class="wm">DUPLICATE</div>':''}${rhead(st,'S')}<div class="tw">${fullTable(st,R)}</div>${resLine(R)}${signs()}</div></div>`;
+  const off=c.office?`<div class="copy o"><div class="frame">${rhead(st,'O')}<div class="tw">${condTable(st,R)}</div>${resLine(R)}<div class="sign"><span>Prepared by</span><span>${esc(S.school.sign3||'Headmaster')}</span></div></div></div>`:'';
+  const u=c.units,fs=land?{3:11.5,5:10,8:9.2}[u]:{3:10.5,5:9.4,8:8.6}[u],fo=land?8.3:7.8;
+  return `<div class="page ${land?'land':'port'}" style="--fs:${fs}pt;--fo:${fo}pt">${stu}${off}</div>`;
+}
+function setPageStyle(){$('#pageStyle').textContent=`@page{size:A4 ${S.cfg.layout==='land'?'landscape':'portrait'};margin:0}`}
+function printStudents(list){
+  if(!list.length)return;
+  setPageStyle();
+  $('#printRoot').innerHTML=list.map(pageHTML).join('');
+  setTimeout(()=>window.print(),80);
+}
+
+/* ================= bindings (details form) ================= */
+function getPath(p){return p.split('.').reduce((o,k)=>o&&o[k],S)}
+function setPath(p,v){const a=p.split('.'),l=a.pop();a.reduce((o,k)=>o[k],S)[l]=v}
+function bindForm(){
+  $$('[data-k]').forEach(el=>{
+    const v=getPath(el.dataset.k);
+    if(el.type==='checkbox')el.checked=!!v;else el.value=v??'';
+    el.oninput=el.onchange=()=>{
+      let val=el.type==='checkbox'?el.checked:el.value;
+      if(el.type==='number')val=+val;
+      setPath(el.dataset.k,val);
+      save();refreshLight();
+    };
+  });
+}
+
+/* ================= dashboard ================= */
+const FMT_INFO={3:['3 Unit Tests','1st, 2nd & 3rd (summative) in one table. Total and % per subject. Like 2019 sheet.'],
+ 5:['5 Unit Tests','5 unit tests + summative written/oral, average and letter grade. Like 2013 sheet.'],
+ 8:['8 Unit Tests','8 unit tests + summative written/oral, average and letter grade. Like 2007-08 sheet.']};
+function renderFmt(){
+  $('#fmtCards').innerHTML=[3,5,8].map(u=>`<button class="fcard ${S.cfg.units===u?'on':''}" data-u="${u}"><span class="n">${u}</span><span><div class="t">${FMT_INFO[u][0]}</div><div class="d">${FMT_INFO[u][1]}</div></span></button>`).join('');
+  $$('.fcard').forEach(b=>b.onclick=()=>{S.cfg.units=+b.dataset.u;save();renderAll()});
+}
+function renderUT(){
+  const u=S.cfg.units,fm=utFM();
+  $('#utFM').innerHTML=fm.map((x,i)=>`<label>${ORD[i]}<input type="number" min="0" value="${x}" data-i="${i}"></label>`).join('')+(u===3?`<label>Total<input disabled value="${sum(fm)}"></label>`:`<label>Printed total<input type="number" min="1" value="${utTotal()}" id="utTotBox"></label>`);
+  $$('#utFM input[data-i]').forEach(inp=>inp.onchange=()=>{S.cfg.utFM[u][+inp.dataset.i]=+inp.value||0;save();renderAll()});
+  const tb=$('#utTotBox');if(tb)tb.onchange=()=>{S.cfg.utTot=S.cfg.utTot||{};S.cfg.utTot[u]=+tb.value||100;save();renderAll()};
+  $('#utHint').textContent=u===3?'In this format the 3rd column is the summative evaluation (as in the 2019 sheet).':'Unit test total is the printed full marks for the unit-test block (the source sheet shows 100). Summative written / oral full marks are set per subject below.';
+}
+function renderSubjEd(){
+  const u=S.cfg.units,list=S.subj[u],ext=u!==3;
+  $('#subjEd').innerHTML=`<table class="t"><tr><th>Subject</th>${ext?'<th>UT</th><th>Writ FM</th><th>Oral FM</th>':''}<th>Show</th><th></th></tr>`+
+  list.map((s,i)=>`<tr data-i="${i}"><td><input data-f="name" value="${esc(s.name)}" style="width:100%;padding:4px 6px;border:1px solid var(--line);border-radius:6px"></td>
+  ${ext?`<td><input type="checkbox" data-f="ut" ${s.ut?'checked':''}></td><td><input data-f="wFM" type="number" value="${s.wFM}" style="width:50px"></td><td><input data-f="oFM" type="number" value="${s.oFM}" style="width:50px"></td>`:''}
+  <td><input type="checkbox" data-f="on" ${s.on!==false?'checked':''}></td><td style="white-space:nowrap"><button class="btn sm" data-mv="-1">&uarr;</button> <button class="btn sm" data-mv="1">&darr;</button> <button class="btn sm del" data-del="1">&times;</button></td></tr>`).join('')+'</table>';
+  $$('#subjEd tr[data-i]').forEach(tr=>{
+    const i=+tr.dataset.i;
+    tr.querySelectorAll('[data-f]').forEach(inp=>inp.onchange=()=>{const f=inp.dataset.f;list[i][f]=inp.type==='checkbox'?inp.checked:(inp.type==='number'?(+inp.value||0):inp.value);save();renderAll(true)});
+    tr.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const j=i+ +b.dataset.mv;if(j<0||j>=list.length)return;[list[i],list[j]]=[list[j],list[i]];save();renderAll()});
+    tr.querySelector('[data-del]').onclick=()=>{if(confirm('Remove this subject from this format?')){list.splice(i,1);save();renderAll()}};
+  });
+}
+function renderGrades(){
+  $('#gradeEd').innerHTML=S.cfg.grades.map((g,i)=>`<label>${esc(g[0])}<input type="number" value="${g[1]}" data-i="${i}"></label>`).join('');
+  $$('#gradeEd input').forEach(inp=>inp.onchange=()=>{S.cfg.grades[+inp.dataset.i][1]=+inp.value||0;save();refreshLight()});
+}
+function renderOverview(){
+  const rows=S.students.map(st=>({st,R:calc(st)}));
+  const done=rows.filter(x=>x.R.n);
+  const avg=done.length?r1(sum(done.map(x=>x.R.overall))/done.length):null;
+  const top=done.length?r1(Math.max(...done.map(x=>x.R.overall))):null;
+  const pr=done.filter(x=>x.R.promoted).length;
+  $('#kpis').innerHTML=[[S.students.length,'Students'],[done.length,'Marks entered'],[avg==null?'–':avg+'%','Class average'],[done.length?`${pr} / ${done.length}`:'–','Promoted']].map(k=>`<div class="kpi"><div class="v">${k[0]}</div><div class="l">${k[1]}</div></div>`).join('');
+  $('#ovTable').innerHTML=`<tr><th>Roll</th><th>Name</th><th>Sec</th><th class="r">Total</th><th class="r">%</th><th>Result</th><th></th></tr>`+
+   (rows.length?rows.map(({st,R})=>`<tr><td>${esc(st.roll)}</td><td>${esc(st.name)||'<i>(no name)</i>'}</td><td>${esc(st.sec)}</td><td class="r">${R.n?R.gt+' / '+R.gfm:''}</td><td class="r">${R.overall==null?'':r1(R.overall)}</td><td>${R.n?`<span class="tag ${R.promoted?'ok':'bad'}">${R.promoted?'Promoted':'Not promoted'}</span>`:'<span class="tag na">No marks</span>'}</td>
+   <td style="white-space:nowrap"><button class="btn sm" data-edit="${st.id}">Enter marks</button> <button class="btn sm" data-print="${st.id}">Print</button></td></tr>`).join(''):`<tr><td colspan="7" class="empty">No students yet. Add one or paste a list.</td></tr>`);
+  $$('[data-edit]').forEach(b=>b.onclick=()=>{S.sel=b.dataset.edit;showTab('entry')});
+  $$('[data-print]').forEach(b=>b.onclick=()=>printStudents([S.students.find(s=>s.id===b.dataset.print)]));
+  // subject bars
+  const subs=subjects().map(sj=>{
+    const v=done.map(x=>x.R.rows.find(r=>r.sj.id===sj.id)).filter(r=>r&&r.has).map(r=>r.pct);
+    return{n:sj.name,a:v.length?sum(v)/v.length:null};
+  });
+  $('#subjBars').innerHTML=done.length?subs.map(s=>`<div class="bar"><span>${esc(s.n)}</span><div><i style="width:${s.a==null?0:Math.min(100,s.a)}%"></i></div><b>${s.a==null?'–':r1(s.a)+'%'}</b></div>`).join(''):'<div class="empty">Enter marks to see subject averages.</div>';
+}
+
+/* ================= entry ================= */
+function cur(){return S.students.find(s=>s.id===S.sel)||S.students[0]}
+function renderList(){
+  $('#slist').innerHTML=S.students.map(st=>`<button class="sitem ${st.id===S.sel?'on':''}" data-id="${st.id}"><span>${esc(st.name)||'<i>(no name)</i>'}</span><small>Roll ${esc(st.roll)}</small></button>`).join('')||'<div class="empty">No students</div>';
+  $$('.sitem').forEach(b=>b.onclick=()=>{S.sel=b.dataset.id;save();renderList();renderEntry();renderPreview()});
+}
+function renderEntry(){
+  const st=cur(),box=$('#entryCard');
+  if(!st){box.innerHTML='<div class="empty">Add a student to start.</div>';return}
+  S.sel=st.id;
+  const u=S.cfg.units,fm=utFM(),ext=u!==3,subs=subjects();
+  let head=`<tr><th class="l" style="text-align:left">Subject</th>${fm.map((x,i)=>`<th>${ORD[i]}<br><small>/${x}</small></th>`).join('')}`;
+  if(ext)head+=`<th>Written</th><th>Oral</th>`;
+  head+=`<th>Total</th><th>${ext?'Avg':'%'}</th></tr>`;
+  const body=subs.map(sj=>{
+    const noUT=ext&&!sj.ut;
+    return `<tr data-sid="${sj.id}"><td class="nm">${esc(sj.name)}</td>${fm.map((x,i)=>`<td><input class="cell" data-sid="${sj.id}" data-i="${i}" data-max="${x}" ${noUT?'disabled':''}></td>`).join('')}
+    ${ext?`<td><input class="cell" data-sid="${sj.id}" data-i="w" data-max="${sj.wFM}" ${+sj.wFM?'':'disabled'} title="Full marks ${sj.wFM}"></td><td><input class="cell" data-sid="${sj.id}" data-i="o" data-max="${sj.oFM}" ${+sj.oFM?'':'disabled'} title="Full marks ${sj.oFM}"></td>`:''}
+    <td class="calc" data-t="${sj.id}"></td><td class="calc" data-p="${sj.id}"></td></tr>`}).join('');
+  box.innerHTML=`<h2>Student details</h2>
+  <div class="row3"><label class="f" style="grid-column:span 3">Name<input id="stName" value="${esc(st.name)}"></label></div>
+  <div class="row3"><label class="f">Roll No.<input id="stRoll" value="${esc(st.roll)}"></label><label class="f">Section<input id="stSec" value="${esc(st.sec)}"></label><label class="f">Adm. No. (optional)<input id="stAdm" value="${esc(st.adm)}"></label></div>
+  <div style="overflow:auto"><table class="grid">${head}${body}</table></div>
+  <p class="hint">Leave a subject blank to leave it out of the total. Type <b>AB</b> for absent (counts as 0). Paste from Excel works: click a cell, then Ctrl+V. Enter / arrow keys move between rows.</p>
+  <div class="row2" style="margin-top:10px;align-items:end"><label class="f">Result<select id="stOvr"><option value="">Automatic (pass % ${S.cfg.pass})</option><option value="P">Promoted</option><option value="C">Promoted (conditionally)</option><option value="N">Not promoted</option></select></label>
+  <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap"><button class="btn sm" id="btnDemo">Fill sample marks</button><button class="btn sm" id="btnClr">Clear marks</button><button class="btn sm del" id="btnDelSt">Delete student</button></div></div>`;
+  $('#stOvr').value=st.ovr||'';
+  [['stName','name'],['stRoll','roll'],['stSec','sec'],['stAdm','adm']].forEach(([id,k])=>$('#'+id).oninput=e=>{st[k]=e.target.value;save();renderList2();refreshLight()});
+  $('#stOvr').onchange=e=>{st.ovr=e.target.value;save();refreshLight()};
+  $$('.cell').forEach(inp=>{
+    const m=mOf(st,inp.dataset.sid),i=inp.dataset.i;
+    inp.value=i==='w'?m.w:i==='o'?m.o:(m.u[+i]??'');
+    inp.oninput=()=>{setCell(st,inp);save();refreshLight()};
+    inp.onkeydown=nav;
+    inp.onpaste=ev=>pasteGrid(ev,inp,st);
+    chkOver(inp);
+  });
+  $('#btnDemo').onclick=()=>{demo(st);renderEntry();refreshLight()};
+  $('#btnClr').onclick=()=>{if(confirm('Clear all marks of this student for this format?')){st.m[S.cfg.units]={};save();renderEntry();refreshLight()}};
+  $('#btnDelSt').onclick=()=>{if(confirm('Delete this student?')){S.students=S.students.filter(x=>x.id!==st.id);S.sel=S.students[0]?.id||null;save();renderAll()}};
+  updateCalcCells();
+}
+function renderList2(){ // update list labels without losing focus
+  $$('.sitem').forEach(b=>{const st=S.students.find(s=>s.id===b.dataset.id);if(st)b.innerHTML=`<span>${esc(st.name)||'<i>(no name)</i>'}</span><small>Roll ${esc(st.roll)}</small>`});
+}
+function setCell(st,inp){
+  const m=mOf(st,inp.dataset.sid),i=inp.dataset.i;
+  if(i==='w')m.w=inp.value;else if(i==='o')m.o=inp.value;else{m.u[+i]=inp.value}
+  chkOver(inp);
+}
+function chkOver(inp){const n=num(inp.value),mx=+inp.dataset.max;inp.classList.toggle('over',n!=null&&mx>0&&n>mx)}
+function nav(e){
+  const inp=e.target,tr=inp.closest('tr');let tgt=null;
+  const idx=[...tr.querySelectorAll('.cell')].indexOf(inp);
+  const go=(row)=>{if(row)for(const c of [...row.querySelectorAll('.cell')].slice(idx)){} return row&&row.querySelectorAll('.cell')[idx]};
+  if(e.key==='Enter'||e.key==='ArrowDown'){tgt=go(tr.nextElementSibling)}
+  else if(e.key==='ArrowUp'){tgt=go(tr.previousElementSibling)}
+  else if(e.key==='ArrowRight'&&inp.selectionStart===inp.value.length){tgt=tr.querySelectorAll('.cell')[idx+1]}
+  else if(e.key==='ArrowLeft'&&inp.selectionStart===0){tgt=tr.querySelectorAll('.cell')[idx-1]}
+  if(tgt){e.preventDefault();tgt.focus();tgt.select()}
+}
+function pasteGrid(ev,inp,st){
+  const t=(ev.clipboardData||window.clipboardData).getData('text');
+  if(!/[\t\n]/.test(t.trim()))return;
+  ev.preventDefault();
+  const rows=t.replace(/\r/g,'').replace(/\n+$/,'').split('\n').map(r=>r.split('\t'));
+  const trs=$$('#entryCard table.grid tr[data-sid]');
+  let r0=trs.indexOf(inp.closest('tr')),c0=[...inp.closest('tr').querySelectorAll('.cell')].indexOf(inp);
+  rows.forEach((cols,ri)=>{const tr=trs[r0+ri];if(!tr)return;const cells=tr.querySelectorAll('.cell');cols.forEach((v,ci)=>{const c=cells[c0+ci];if(c&&!c.disabled){c.value=v.trim();setCell(st,c)}})});
+  save();refreshLight();
+}
+function updateCalcCells(){
+  const st=cur();if(!st)return;const R=calc(st);
+  R.rows.forEach(r=>{const t=document.querySelector(`[data-t="${r.sj.id}"]`),p=document.querySelector(`[data-p="${r.sj.id}"]`);if(t){t.textContent=r.has?r.total:'';p.textContent=r.has?r.avg:''}});
+}
+function demo(st){
+  const u=S.cfg.units,fm=utFM();
+  subjects().forEach((sj,k)=>{
+    const m=mOf(st,sj.id);
+    if(u===3||sj.ut)m.u=fm.map((x,i)=>String(Math.round(x*(0.38+((k*7+i*3)%9)/20))));
+    if(u!==3){m.w=+sj.wFM?String(Math.round(sj.wFM*(0.4+((k*5)%7)/14))):'';m.o=+sj.oFM?String(Math.round(sj.oFM*0.7)):''}
+  });save();
+}
+function renderPreview(){
+  const st=cur(),sc=$('#prevScaler'),wrap=$('#prevWrap');
+  if(!st){sc.innerHTML='';return}
+  sc.innerHTML=pageHTML(st);
+  const pg=sc.firstElementChild,w=pg.offsetWidth,h=pg.offsetHeight,k=wrap.clientWidth/w;
+  sc.style.transform=`scale(${k})`;sc.style.width=w+'px';wrap.style.height=(h*k)+'px';
+}
+function refreshLight(){
+  $('#hdrSchool').textContent=S.school.name||'School';
+  if(!$('#tab-dash').hidden)renderOverview();
+  else{updateCalcCells();renderPreview()}
+}
+
+/* ================= students ops ================= */
+function addStudent(){
+  const next=S.students.reduce((m,s)=>Math.max(m,parseInt(s.roll)||0),0)+1;
+  const sec=S.students.length?S.students[S.students.length-1].sec:'';
+  const st=newStudent('',next,sec);S.students.push(st);S.sel=st.id;save();showTab('entry');
+  setTimeout(()=>{const n=$('#stName');n&&n.focus()},50);
+}
+$('#btnAdd').onclick=addStudent;$('#btnAdd2').onclick=addStudent;
+$('#btnBulk').onclick=()=>{$('#bulkTxt').value='';$('#dlgBulk').showModal()};
+$('#bulkCancel').onclick=()=>$('#dlgBulk').close();
+$('#bulkOk').onclick=()=>{
+  const lines=$('#bulkTxt').value.replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean);
+  let roll=S.students.reduce((m,s)=>Math.max(m,parseInt(s.roll)||0),0);
+  // drop the untouched placeholder
+  if(S.students.length===1&&S.students[0].name==='STUDENT NAME'&&!Object.keys(S.students[0].m[3]).length)S.students=[];
+  lines.forEach(l=>{const p=l.split('\t').map(x=>x.trim());let r,n,sec='';
+    if(p.length>=2&&/^\d+$/.test(p[0])){r=p[0];n=p[1];sec=p[2]||''}else{r=++roll;n=p[0];sec=p[1]||''}
+    S.students.push(newStudent(n.toUpperCase(),r,sec))});
+  S.students.sort((a,b)=>(parseInt(a.roll)||0)-(parseInt(b.roll)||0));
+  S.sel=S.students[0]?.id;save();$('#dlgBulk').close();renderAll();
+};
+$('#btnPrintAll').onclick=()=>{
+  const l=S.students.filter(s=>calc(s).n);
+  if(!l.length){alert('No student has marks entered yet.');return}
+  printStudents(l);
+};
+$('#btnPrintOne').onclick=()=>{const st=cur();if(st)printStudents([st])};
+$('#addSubj').onclick=()=>{const u=S.cfg.units;S.subj[u].push(mk('New subject',u===3||true,u===3?0:100,0));save();renderAll()};
+$('#btnBackup').onclick=()=>{
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));
+  a.download='progress-report-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();
+};
+$('#btnRestore').onclick=()=>$('#fileRestore').click();
+$('#fileRestore').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.cfg||!d.students)throw 0;S=d;save();renderAll();alert('Backup restored.')}catch(x){alert('This is not a valid backup file.')}};r.readAsText(f);e.target.value=''};
+
+/* ================= tabs / render ================= */
+function showTab(t){
+  $('#tab-dash').hidden=t!=='dash';$('#tab-entry').hidden=t!=='entry';
+  $$('.top nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  renderAll();
+}
+$$('.top nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function renderAll(keepSubj){
+  $('#selCls').innerHTML=ROM.slice(0,10).map(c=>`<option>${c}</option>`).join('');
+  bindForm();
+  $('#hdrSchool').textContent=S.school.name||'School';
+  renderFmt();renderUT();if(!keepSubj)renderSubjEd();renderGrades();
+  if(!$('#tab-dash').hidden)renderOverview();
+  else{renderList();renderEntry();renderPreview()}
+  setPageStyle();
+}
+window.addEventListener('resize',()=>{if(!$('#tab-entry').hidden)renderPreview()});
+renderAll();
+</script>
+</body>
+</html>
